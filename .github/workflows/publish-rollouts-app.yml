@@ -9,7 +9,16 @@ on:
       # Per-app path filter — in a multi-app monorepo each app has its own
       # workflow filtered on apps/<app>/**. rollouts-app is self-contained
       # (its own go.mod), so no shared root paths are needed.
+      #
+      # The `!` line excludes docs: editing this app's README used to ship a
+      # real image and burn a run number. Deliberately a negation rather than
+      # an allowlist of source extensions — index.html, main.js, style.css and
+      # the images are all baked into the binary's served assets, so listing
+      # extensions risks silently NOT building when one is added. Patterns are
+      # evaluated in order and a later one wins, so this must follow the `**`
+      # line. (`paths` and `paths-ignore` cannot both be used on one event.)
       - 'apps/rollouts-app/**'
+      - '!apps/rollouts-app/**.md'
       - '.github/workflows/publish-rollouts-app.yml'
 
 permissions:

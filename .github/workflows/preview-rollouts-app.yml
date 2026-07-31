@@ -10,7 +10,12 @@ on:
       # Per-app path filter — in a multi-app monorepo each app has its own
       # workflow filtered on apps/<app>/**. rollouts-app is self-contained
       # (its own go.mod), so no shared root paths are needed.
+      #
+      # Docs excluded to match publish-rollouts-app.yml — a docs-only PR
+      # shouldn't build a preview image. See the longer note there for why this
+      # is a negation and not an allowlist of source extensions.
       - 'apps/rollouts-app/**'
+      - '!apps/rollouts-app/**.md'
       - '.github/workflows/preview-rollouts-app.yml'
 
 permissions:
