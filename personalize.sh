@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# personalize.sh — rewrite the `example-org` placeholder to your GitHub
-# username or org across this repo's docs and manifests.
+# personalize.sh — repoint this repo's `akp-*` links and image references at
+# your GitHub username or org, across docs and manifests.
 #
 # - ghcr.io image references get the LOWERCASED name (GHCR requires it).
 # - github.com repo URLs keep the case exactly as you typed it.
@@ -23,7 +23,7 @@ fi
 # Lowercased copy for container image references (GHCR names are lowercase).
 GH_OWNER_LC=$(printf '%s' "${GH_OWNER}" | tr '[:upper:]' '[:lower:]')
 
-echo "Rewriting example-org -> ${GH_OWNER} (images: ${GH_OWNER_LC}) ..."
+echo "Rewriting akp-* owner -> ${GH_OWNER} (images: ${GH_OWNER_LC}) ..."
 
 # All *.md files, plus any *.yaml outside .github/workflows.
 find . \
@@ -31,9 +31,12 @@ find . \
     -type f \( -name '*.md' -o \( -name '*.yaml' ! -path './.github/workflows/*' \) \) \
     -print0 |
   while IFS= read -r -d '' f; do
+    # Anchored on the `akp-` repo/image prefix rather than a literal owner, so
+    # this works whether the upstream reference says `example-org` or the real
+    # `akuity` org — and never clobbers unrelated links (e.g. argoproj).
     sed -E "${SEDI[@]}" \
-      -e "s|ghcr\.io/example-org|ghcr.io/${GH_OWNER_LC}|g" \
-      -e "s|github\.com/example-org|github.com/${GH_OWNER}|g" \
+      -e "s|ghcr\.io/[-_a-zA-Z0-9]+/akp-|ghcr.io/${GH_OWNER_LC}/akp-|g" \
+      -e "s|github\.com/[-_a-zA-Z0-9]+/akp-|github.com/${GH_OWNER}/akp-|g" \
       "$f"
     echo "  updated: $f"
   done
