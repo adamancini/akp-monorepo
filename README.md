@@ -4,11 +4,11 @@ The **application monorepo** in a three-repo [Akuity Platform](https://akuity.io
 
 | Repo | Role |
 |------|------|
-| [akp-platform](https://github.com/akuity/akp-platform) | GitOps configuration — Argo CD apps, Kargo pipelines, deployment manifests |
+| [akp-platform](https://github.com/adamancini/akp-platform) | GitOps configuration — Argo CD apps, Kargo pipelines, deployment manifests |
 | **akp-monorepo** (this repo) | Application source code + CI that builds and tags container images |
-| [akp-infra](https://github.com/akuity/akp-infra) | Terraform for the Akuity Platform resources (clusters, Argo CD, Kargo) |
+| [akp-infra](https://github.com/adamancini/akp-infra) | Terraform for the Akuity Platform resources (clusters, Argo CD, Kargo) |
 
-The division of labor is strict: **CI in this repo only builds and tags images — it never touches a cluster.** Kargo (configured in [akp-platform](https://github.com/akuity/akp-platform)) watches the container registry, detects new tags, and promotes them through environments via Git commits. If you're looking for deployment manifests, promotion pipelines, or cluster config, they live in the platform repo, not here.
+The division of labor is strict: **CI in this repo only builds and tags images — it never touches a cluster.** Kargo (configured in [akp-platform](https://github.com/adamancini/akp-platform)) watches the container registry, detects new tags, and promotes them through environments via Git commits. If you're looking for deployment manifests, promotion pipelines, or cluster config, they live in the platform repo, not here.
 
 ```
 push to main ──► GitHub Actions ──► ghcr.io image tag ──► Kargo Warehouse (akp-platform) ──► promotion
@@ -18,7 +18,7 @@ push to main ──► GitHub Actions ──► ghcr.io image tag ──► Karg
 
 | App | Source | Image |
 |-----|--------|-------|
-| rollouts-app | [`apps/rollouts-app/`](apps/rollouts-app/) | `ghcr.io/akuity/akp-monorepo-rollouts-app` |
+| rollouts-app | [`apps/rollouts-app/`](apps/rollouts-app/) | `ghcr.io/adamancini/akp-monorepo-rollouts-app` |
 
 rollouts-app is a small Go web app that renders a grid of colored tiles — the color is baked in at build time, so you can see at a glance which build is running in each environment.
 
@@ -33,7 +33,7 @@ Kargo Warehouses in the platform repo select images by tag regex, so the tag sch
 
 Colors cycle through `[red, green, blue, yellow, purple, orange]`. Releases also push a floating `:latest` tag (for humans — Kargo ignores it).
 
-Images are published to `ghcr.io/akuity/akp-monorepo-rollouts-app`. The workflows derive the image name from `${{ github.repository }}` (lowercased) plus the `-rollouts-app` suffix, so forks publish to their own namespace with **zero workflow edits**.
+Images are published to `ghcr.io/adamancini/akp-monorepo-rollouts-app`. The workflows derive the image name from `${{ github.repository }}` (lowercased) plus the `-rollouts-app` suffix, so forks publish to their own namespace with **zero workflow edits**.
 
 ## Setup
 
@@ -46,7 +46,7 @@ Images are published to `ghcr.io/akuity/akp-monorepo-rollouts-app`. The workflow
 3. **Enable GitHub Actions on the fork.** GitHub disables workflows on forks by default — go to the *Actions* tab and click *"I understand my workflows, enable them"*.
 4. **Make the GHCR package public** after the first publish run: on GitHub go to your profile/org → *Packages* → `akp-monorepo-rollouts-app` → *Package settings* → *Change visibility* → *Public*. Kargo watches the registry anonymously, so a private package is invisible to it.
 
-Platform-side wiring (Warehouses, promotion pipelines, ephemeral preview environments) is documented in the platform repo — see [akp-platform `docs/add-monorepo.md`](https://github.com/akuity/akp-platform/blob/main/docs/add-monorepo.md).
+Platform-side wiring (Warehouses, promotion pipelines, ephemeral preview environments) is documented in the platform repo — see [akp-platform `docs/add-monorepo.md`](https://github.com/adamancini/akp-platform/blob/main/docs/add-monorepo.md).
 
 ## Triggering a release
 
@@ -67,7 +67,7 @@ Opening a PR that touches `apps/rollouts-app/` builds a single-arch image tagged
 1. Create `apps/<name>/` with a self-contained build (its own `go.mod`/`package.json` and a `Dockerfile`).
 2. Copy the workflow pair: `publish-rollouts-app.yml` → `publish-<name>.yml` and `preview-rollouts-app.yml` → `preview-<name>.yml`. Change the path filters to `apps/<name>/**` (plus the workflow file itself), the build context/Dockerfile paths, and the image-name suffix (`-rollouts-app` → `-<name>`).
 3. **Never invent a new tag scheme.** Reuse the release/preview patterns above verbatim — the platform repo's Warehouse regexes depend on them.
-4. Wire up the platform side following [akp-platform `docs/add-monorepo.md`](https://github.com/akuity/akp-platform/blob/main/docs/add-monorepo.md).
+4. Wire up the platform side following [akp-platform `docs/add-monorepo.md`](https://github.com/adamancini/akp-platform/blob/main/docs/add-monorepo.md).
 
 ## Workflows
 

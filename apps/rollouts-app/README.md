@@ -1,6 +1,6 @@
 # rollouts-app
 
-Source application for the Akuity Platform quickstart — see the [akp-monorepo README](../../README.md) and the [akp-platform](https://github.com/akuity/akp-platform) repo for the GitOps side.
+Source application for the Akuity Platform quickstart — see the [akp-monorepo README](../../README.md) and the [akp-platform](https://github.com/adamancini/akp-platform) repo for the GitOps side.
 
 A simple Go web app that displays a grid of colored tiles. The color is baked in at build time and changes with each image tag, making it easy to visually confirm which build is running in each environment.
 
@@ -8,7 +8,7 @@ Derived from the upstream [argoproj/rollouts-demo](https://github.com/argoproj/r
 
 ## Image
 
-Published to: `ghcr.io/akuity/akp-monorepo-rollouts-app`
+Published to: `ghcr.io/adamancini/akp-monorepo-rollouts-app`
 
 | Kind | Regex | Example |
 |------|-------|---------|
