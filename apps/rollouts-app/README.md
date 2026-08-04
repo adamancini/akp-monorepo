@@ -13,9 +13,11 @@ Published to: `ghcr.io/adamancini/akp-monorepo-rollouts-app`
 | Kind | Regex | Example |
 | ---- | ----- | ------- |
 | Release | `^\d+-[a-z]+$` | `42-blue` |
-| Preview | `^pr-\d+-.+$` | `pr-7-green` |
+| Preview | `^pr-\d+-.+$` | `pr-7-green-a1b2c3d` |
 
 Tags are produced by the CI workflows in [`.github/workflows/`](../../.github/workflows/); Kargo (configured in akp-platform) watches the registry and promotes new tags. Don't invent new tag schemes — the platform repo's Warehouse regexes depend on these.
+
+Preview tags carry a short git SHA suffix (`<pr>-<color>-<sha>`) so any environment running a PR-preview image can be traced back to the exact commit that built it — the `^pr-\d+-.+$` regex already covers the suffix, so no Warehouse change is needed.
 
 ## Local development
 

@@ -40,16 +40,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Compute image name and preview color
+      - name: Compute image name, preview color, and short SHA
         run: |
           # Derive the image name from the repository so forks need zero
           # workflow edits. GHCR requires lowercase image names.
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-rollouts-app" >> "$GITHUB_ENV"
-          # Preview tag contract: pr-<N>-<color>, matching ^pr-\d+-.+$.
+          # Preview tag contract: pr-<N>-<color>-<shortsha>, matching
+          # ^pr-\d+-.+$ (the trailing .+ already covers the SHA suffix, so
+          # the platform repo's Warehouse regex needs no change).
           # Color = PR number modulo 6, so a PR keeps the same color across pushes.
           COLORS=("red" "green" "blue" "yellow" "purple" "orange")
           INDEX=$(( ${{ github.event.pull_request.number }} % ${#COLORS[@]} ))
           echo "APP_COLOR=${COLORS[$INDEX]}" >> "$GITHUB_ENV"
+          # Short SHA of the commit that triggered this push, so a preview
+          # image (and anywhere its tag ends up, e.g. after promotion) can be
+          # traced back to the exact commit that built it.
+          echo "SHORT_SHA=${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
 
       - name: Build and push PR preview image
         uses: docker/build-push-action@v5
@@ -62,11 +68,11 @@ jobs:
             COLOR=${{ env.APP_COLOR }}
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=pr-${{ github.event.pull_request.number }}-${{ env.APP_COLOR }}
+            org.opencontainers.image.version=pr-${{ github.event.pull_request.number }}-${{ env.APP_COLOR }}-${{ env.SHORT_SHA }}
           # Tag convention expected by the platform repo's per-PR ephemeral
           # Warehouse (^pr-<N>-.+$) — mutually exclusive with release tags.
           tags: |
-            ${{ env.IMAGE }}:pr-${{ github.event.pull_request.number }}-${{ env.APP_COLOR }}
+            ${{ env.IMAGE }}:pr-${{ github.event.pull_request.number }}-${{ env.APP_COLOR }}-${{ env.SHORT_SHA }}
 
       # Post (or update) a sticky PR comment with the preview image tag.
       # Uses the built-in GITHUB_TOKEN (no PAT / GitHub App needed) — it can
@@ -81,7 +87,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           MARKER="<!-- preview-env-comment -->"
-          IMG="${IMAGE}:pr-${PR}-${APP_COLOR}"
+          IMG="${IMAGE}:pr-${PR}-${APP_COLOR}-${SHORT_SHA}"
           NS="demo-ephemeral-pr-${PR}"
           cat > comment.md <<EOF
           ${MARKER}
