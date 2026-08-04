@@ -123,7 +123,7 @@ class App {
 	       return res.json().then(env => ({ env, res }))
 	    }).then((function(res) {
 	    	const {env} = res;
-			const fields = ["stage", "semver","namespace"];
+			const fields = ["stage", "semver", "namespace", "commit"];
 			fields.forEach(f => {
 				const container = document.getElementById(f);
 		    	container.innerHTML = `${f.charAt(0).toUpperCase() + f.slice(1)}: ${env[f]}`;
