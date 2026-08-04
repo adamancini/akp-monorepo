@@ -52,10 +52,14 @@ jobs:
           COLORS=("red" "green" "blue" "yellow" "purple" "orange")
           INDEX=$(( ${{ github.event.pull_request.number }} % ${#COLORS[@]} ))
           echo "APP_COLOR=${COLORS[$INDEX]}" >> "$GITHUB_ENV"
-          # Short SHA of the commit that triggered this push, so a preview
-          # image (and anywhere its tag ends up, e.g. after promotion) can be
-          # traced back to the exact commit that built it.
-          echo "SHORT_SHA=${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
+          # Short SHA of the PR branch's actual head commit -- NOT
+          # ${{ github.sha }}, which on pull_request events is GitHub's
+          # synthetic test-merge commit rather than a real, durable commit.
+          # Using that would tag images with a SHA that may not even resolve
+          # once the PR closes, defeating the point of tracing the image back
+          # to a commit.
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          echo "SHORT_SHA=${HEAD_SHA:0:7}" >> "$GITHUB_ENV"
 
       - name: Build and push PR preview image
         uses: docker/build-push-action@v5
@@ -67,7 +71,7 @@ jobs:
           build-args: |
             COLOR=${{ env.APP_COLOR }}
           labels: |
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.revision=${{ github.event.pull_request.head.sha }}
             org.opencontainers.image.version=pr-${{ github.event.pull_request.number }}-${{ env.APP_COLOR }}-${{ env.SHORT_SHA }}
           # Tag convention expected by the platform repo's per-PR ephemeral
           # Warehouse (^pr-<N>-.+$) — mutually exclusive with release tags.
