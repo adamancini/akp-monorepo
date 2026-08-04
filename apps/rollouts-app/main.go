@@ -1,3 +1,7 @@
+// rollouts-app serves a grid of colored tiles used to visually verify Argo
+// Rollouts progressive delivery -- the color, error rate, and latency are
+// configurable per deployment so a rollout's traffic split is visible in the
+// UI as it shifts between the old and new versions.
 package main
 
 import (
