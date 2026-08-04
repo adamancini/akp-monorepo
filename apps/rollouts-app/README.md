@@ -11,7 +11,7 @@ Derived from the upstream [argoproj/rollouts-demo](https://github.com/argoproj/r
 Published to: `ghcr.io/adamancini/akp-monorepo-rollouts-app`
 
 | Kind | Regex | Example |
-|------|-------|---------|
+| ---- | ----- | ------- |
 | Release | `^\d+-[a-z]+$` | `42-blue` |
 | Preview | `^pr-\d+-.+$` | `pr-7-green` |
 

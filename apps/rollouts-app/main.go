@@ -40,8 +40,9 @@ var (
 	envLatency   float64
 	envErrorRate int
 	namespace    = os.Getenv("NAMESPACE")
-	stage		= os.Getenv("STAGE")
-	semver		= os.Getenv("SEMVER")
+	stage        = os.Getenv("STAGE")
+	semver       = os.Getenv("SEMVER")
+	commit       = os.Getenv("COMMIT")
 )
 
 func init() {
@@ -201,7 +202,7 @@ func getEnv(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(statusCode)
-	fmt.Fprintf(w, "{\"namespace\":\"%s\",\"semver\":\"%s\",\"stage\":\"%s\"}", namespace, semver, stage)
+	fmt.Fprintf(w, "{\"namespace\":\"%s\",\"semver\":\"%s\",\"stage\":\"%s\",\"commit\":\"%s\"}", namespace, semver, stage, commit)
 }
 
 func printColor(colorToPrint string, w http.ResponseWriter, statusCode int) {
